@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      PUBLIC_URL: https://${DOMAIN:?}
+      TRUST_PROXY: "1"
+      DATA_DIR: /app/data
+    volumes: ["data:/app/data"]
+  caddy: # HTTPS sertifikatini o'zi oladi va yangilaydi
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:3000
+    volumes: ["caddy:/data"]
+volumes: { data: {}, caddy: {} }

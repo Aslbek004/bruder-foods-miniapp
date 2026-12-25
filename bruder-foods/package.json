@@ -1,0 +1,11 @@
+{
+  "name": "bruder-foods-miniapp",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "demo": "node --env-file=demo.env server.js",
+    "test": "node --test"
+  }
+}

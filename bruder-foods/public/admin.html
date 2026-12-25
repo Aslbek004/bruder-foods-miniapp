@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin panel</title>
+<style>
+@font-face{font-family:Display;src:url(display.woff);font-display:swap}@font-face{font-family:Text;src:url(text.woff);font-weight:400 700;font-display:swap}
+:root{--bg:#0A0A0B;--up:#161618;--up2:#212124;--line:#35302A;--gold:#DDB565;--deep:#A97C35;--ink:#F6F2EA;--soft:#B5AD9F;--red:#FF8B73;--foil:linear-gradient(175deg,#F0D695 10%,#D9AE5C 50%,#B5873D 95%);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0}
+h1,h2,h3,p{margin:0}:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Text,system-ui,sans-serif}h1,h2{font:700 24px/1.15 Display,Georgia,serif}
+header{border-bottom:1px solid var(--deep);display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:0 20px}header h1{line-height:0;padding:6px 0}header img{width:80px;height:70px}
+nav{display:flex;overflow-x:auto;scrollbar-width:none}nav button{min-height:54px;padding:0 13px;font-weight:600;color:var(--soft);border-block:2px solid transparent;flex:none}
+nav button.on{color:var(--gold);border-bottom-color:var(--gold)}nav i{font-style:normal;background:var(--foil);color:#17120A;padding:1px 8px;margin-left:7px}
+header .r{margin-left:auto}header .r button{min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+main{padding:20px;max-width:1440px;margin:auto}
+.note{background:#8E2415;color:#fff;font-weight:600;padding:10px 20px}.warn{background:var(--foil);color:#17120A;padding:12px 20px;font-weight:700;width:100%;text-align:left}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.col h2{font-size:18px;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;color:var(--gold);border-bottom:1px solid var(--line)}
+.tick{background:var(--up);padding:14px;margin-bottom:12px;border:1px solid var(--line)}.tick.new{border-color:var(--gold)}
+.tick .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tick .t b{font:700 25px Display,Georgia,serif}.late{color:var(--red);font-weight:700}
+.tick ul{list-style:none;margin:10px 0;padding:10px 0;border-block:1px solid var(--line)}.tick li{display:grid;grid-template-columns:34px 1fr;margin:3px 0;font-weight:600;font-size:16px}.tick li small{grid-column:2;font-weight:400;color:var(--soft);font-size:14px}
+.tick p{margin:4px 0;overflow-wrap:anywhere}.tick .cm{background:#3A2F18;color:#F5DFAE;padding:7px 10px}.tick a{color:var(--gold);font-weight:600}
+.sumr{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin:10px 0!important}.sumr span:last-child{white-space:nowrap;flex:none}
+.go{background:var(--foil);color:#17120A;font-weight:700;min-height:48px;padding:0 18px}.go.w{width:100%}.go:disabled{opacity:.45}
+.no{color:var(--red);font-weight:600;min-height:44px;padding:0 4px}.alt{border:1px solid var(--deep);color:var(--gold);min-height:44px;padding:0 14px;font-weight:600}
+.none{color:var(--soft);padding:14px 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}.tools h2{font-size:28px;margin-right:auto}
+.box{background:var(--up);padding:4px 16px;margin-bottom:22px}.cat{display:flex;justify-content:space-between;align-items:center}.cat h3{font:700 19px Display,Georgia,serif;color:var(--gold)}
+.row{display:grid;grid-template-columns:90px 1fr auto auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border:0}.row small{color:var(--soft);display:block;font-size:14px}
+.th{width:90px;height:60px;background:var(--up2);overflow:hidden}.th>*{width:100%;height:100%;object-fit:cover;display:block}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.sw input{appearance:none;width:46px;height:26px;border-radius:13px;background:#57524A;margin:0;position:relative;cursor:pointer;flex:none}.sw input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}.sw input:checked{background:var(--deep)}.sw input:checked::after{left:23px}
+label.f{display:block;font-weight:600;margin-top:14px}label.f input,label.f select,label.f textarea,.pl,#day{display:block;width:100%;margin-top:5px;border:1px solid #57503F;border-radius:0;background:var(--bg);padding:10px 12px;font-weight:400;font-size:16px;min-height:46px}#day{width:auto;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+dialog{border:1px solid var(--deep);background:var(--up);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.75)}
+.end{display:flex;gap:12px;justify-content:flex-end;align-items:center;margin-top:20px}.end .no{margin-right:auto}
+.ex{display:grid;grid-template-columns:1fr 120px 44px;gap:8px;margin-top:8px}.ex .pl{margin:0}.err{color:var(--red);font-weight:600;margin-top:12px}.err:empty{display:none}
+.ups{display:flex;gap:14px;align-items:center;margin-top:16px}.ups .th{width:150px;height:94px}
+.nums{display:grid;grid-template-columns:2fr 1fr 1fr;border:1px solid var(--deep);margin-bottom:22px}.nums div{padding:18px;color:var(--soft)}.nums b{display:block;color:var(--gold);font:700 clamp(20px,4vw,38px)/1.2 Display,Georgia,serif}
+.rep{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}.h{display:grid;grid-template-columns:64px 58px 1fr auto;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.h:first-child{border:0}.h small{display:block;color:var(--soft);font-size:14px}
+#login{max-width:380px;margin:10vh auto;padding:28px;text-align:center}#login label{text-align:left}#login img{width:200px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#17120A;padding:12px 20px;font-weight:600;z-index:9;max-width:90vw}
+@media(max-width:900px){.board{grid-template-columns:1fr 1fr}.rep{grid-template-columns:1fr}}
+@media(max-width:640px){main{padding:14px}.board{grid-template-columns:1fr}.col.zero{display:none}.row{grid-template-columns:72px 1fr auto;gap:8px 12px}.row .th{width:72px;height:52px}.row .sw{grid-column:1/3}.row small{display:none}.row .alt{grid-column:3}header{padding:0 14px}header .r{order:-1;margin:0 0 0 auto}header h1{order:-2}nav{width:100%}nav button{padding:0 9px;font-size:14px}.h{grid-template-columns:52px 1fr auto}.h>span:nth-child(2){display:none}}
+</style><script src="common.js"></script></head><body>
+<form id="login" hidden><h1><img src="logo.png" alt="Brüder Foods admin panel"></h1><label class="f">Parol<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="lerr" role="alert"></p><button class="go w" style="margin-top:18px">Kirish</button></form>
+<div id="app" hidden>
+<header><h1><img src="logo.png" id="brand" alt="Brüder Foods"></h1><nav id="tabs"><button data-t="orders" class="on">Buyurtmalar<i id="cnt" hidden></i></button><button data-t="menu">Menyu</button><button data-t="report">Hisobot</button><button data-t="settings">Sozlamalar</button></nav><div class="r"><button id="out">Chiqish</button></div></header>
+<button class="warn" id="snd" hidden>Yangi buyurtma ovozi o'chiq. Yoqish uchun shu yerni bosing.</button><p class="note" id="net" role="alert" hidden></p>
+<main id="v"></main></div>
+<dialog id="dlg"></dialog><p id="toast" role="status" hidden></p>
+<script>
+{
+let tab = "orders", orders = [], known = null, M = null, audio = null, day = tzDate(Date.now());
+const NEXT = { new: ["accepted", "Qabul qilish"], accepted: ["cooking", "Tayyorlashni boshlash"], on_way: ["done", "Yetkazildi"], ready: ["done", "Berildi"] };
+const nextOf = (o) => o.status === "cooking" ? (o.type === "delivery" ? ["on_way", "Taksiga berildi"] : ["ready", "Tayyor bo'ldi"]) : o.status === "new" && o.prepay ? ["accepted", "To'lovni tasdiqlash"] : NEXT[o.status];
+let tt; const toast = (m) => { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); };
+const call = async (...a) => { try { return await api(...a); } catch (e) { if (e.status === 401) lock(); throw e; } };
+const lock = () => { $("#app").hidden = true; $("#login").hidden = false; known = null; if ($("#dlg").open) $("#dlg").close(); $("#pw").focus(); };
+
+/* Ovoz */
+const soundOn = () => { try { audio ||= new AudioContext(); audio.resume().then(sndState); } catch {} };
+const sndState = () => { $("#snd").hidden = PREVIEW || audio?.state === "running"; };
+const ding = () => { if (audio?.state !== "running") return; [0, .22, .44].forEach((t, i) => { const o = audio.createOscillator(), g = audio.createGain(), s = audio.currentTime + t; o.frequency.value = [660, 880, 1100][i]; g.gain.setValueAtTime(.35, s); g.gain.exponentialRampToValueAtTime(.001, s + .35); o.connect(g).connect(audio.destination); o.start(s); o.stop(s + .4); }); };
+$("#snd").onclick = () => { soundOn(); setTimeout(ding, 200); };
+addEventListener("pointerdown", soundOn, { once: true });
+
+/* Buyurtmalar */
+async function poll() {
+  if ($("#app").hidden) return;
+  try {
+    orders = await call("GET", "/admin/orders");
+    $("#net").hidden = true;
+  } catch (e) { if (e.status !== 401) { $("#net").textContent = "Aloqa uzildi, yangi buyurtmalar ko'rinmasligi mumkin. Qayta ulanmoqda…"; $("#net").hidden = false; } return; }
+  const fresh = orders.filter((o) => o.status === "new");
+  const isNew = fresh.some((o) => known && !known.has(o.id));
+  known = new Set(orders.map((o) => o.id));
+  if (isNew || (fresh.length && ticks % 6 === 0)) ding(); // qabul qilinmaguncha har 30 soniyada eslatadi
+  ticks++;
+  $("#cnt").hidden = !fresh.length; $("#cnt").textContent = fresh.length;
+  document.title = fresh.length ? `(${fresh.length}) Yangi buyurtma` : "Admin panel";
+  if (tab === "orders") board();
+}
+let ticks = 1, busy = new Set(), last = "";
+function board() {
+  const cols = [["Yangi", ["new"]], ["Qabul qilindi", ["accepted"]], ["Tayyorlanmoqda", ["cooking"]], ["Yo'lda va tayyor", ["on_way", "ready"]]];
+  const html = `<div class="board">${cols.map(([h, st]) => { const l = orders.filter((o) => st.includes(o.status)); return `<section class="col ${l.length || st[0] === "new" ? "" : "zero"}"><h2><span>${h}</span><span>${l.length}</span></h2>${l.map(ticket).join("") || `<p class="none">${st[0] === "new" ? "Yangi buyurtma yo'q" : "Bo'sh"}</p>`}</section>`; }).join("")}</div>`;
+  if (html !== last || !$(".board")) { $("#v").innerHTML = html; last = html; }
+}
+function ticket(o) {
+  const m = Math.floor((Date.now() - o.createdAt) / 6e4), n = nextOf(o);
+  return `<article class="tick ${o.status}"><div class="t"><b>№${o.id}</b><span class="${(o.status === "new" ? m >= 5 : m >= 60) ? "late" : ""}">${m < 1 ? "hozir" : m < 60 ? m + " daqiqa" : Math.floor(m / 60) + " soat " + (m % 60) + " daq."}</span></div><p><b>${o.type === "delivery" ? "Taksi orqali yetkazish" : o.status === "ready" ? "Olib ketishga tayyor" : "Olib ketish"}</b></p>
+  <ul>${o.items.map((l) => `<li><span>${l.qty}×</span><span>${esc(l.name)}</span>${l.extras.length ? `<small>+ ${l.extras.map((e) => esc(e.name)).join(", ")}</small>` : ""}</li>`).join("")}</ul>
+  ${o.comment ? `<p class="cm">${esc(o.comment)}</p>` : ""}<p>${esc(o.name)}${o.username ? ` (@${esc(o.username)})` : ""}<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
+  ${o.type === "delivery" ? `<p>${esc(o.address)}${o.geo ? `${o.address ? "<br>" : ""}<a target="_blank" rel="noopener" href="https://yandex.com/maps/?pt=${o.geo.lng},${o.geo.lat}&z=17&l=map">Lokatsiyani xaritada ochish</a>` : `<br><small>Lokatsiya bot orqali so'raldi</small>`}</p>` : ""}
+  <p class="sumr"><span>${o.payment === "cash" ? "Naqd" : o.prepay ? "Oldindan karta" : "Karta"}${o.taxiFare ? ", taksi alohida" : ""}</span><span>${som(o.total)}</span></p>
+  <button class="go w" data-go="${o.id}" ${busy.has(o.id) ? "disabled" : ""}>${n[1]}</button><button class="no" data-no="${o.id}">Bekor qilish</button></article>`;
+}
+async function move(o, status, reason) {
+  busy.add(o.id); board();
+  try { await call("POST", `/admin/orders/${o.id}/status`, { from: o.status, status, reason }); } catch (e) { toast(e.message); }
+  busy.delete(o.id); await poll();
+}
+function cancel(o) {
+  const d = $("#dlg");
+  d.innerHTML = `<form><h2>№${o.id} buyurtmani bekor qilish</h2><label class="f">Sabab (mijozga yuboriladi)<input id="why" maxlength="200" required list="whys"></label><datalist id="whys"><option>Taom tugab qoldi<option>Bu manzilga yetkazmaymiz<option>Mijoz bilan bog'lanib bo'lmadi<option>Mijoz so'roviga ko'ra</datalist><div class="end"><button type="button" class="alt" data-x>Yopish</button><button class="go">Bekor qilish</button></div></form>`;
+  $("form", d).onsubmit = (e) => { e.preventDefault(); const w = $("#why").value.trim(); if (w) { d.close(); move(o, "cancelled", w); } };
+  d.showModal();
+}
+$("#dlg").addEventListener("click", (e) => { if (e.target.closest("[data-x]")) $("#dlg").close(); });
+
+/* Menyu */
+async function menuView() {
+  M = await call("GET", "/admin/menu"); if (tab !== "menu") return;
+  $("#v").innerHTML = `<div class="tools"><h2>Menyu</h2><button class="alt" id="nc">Bo'lim qo'shish</button><button class="go" id="ni" ${M.categories.length ? "" : "disabled"}>Taom qo'shish</button></div>` + M.categories.map((c) => { const l = M.items.filter((i) => i.cat === c.id); return `<div class="cat"><h3>${esc(c.name)}</h3>${l.length ? "" : `<button class="no" data-dc="${esc(c.id)}">Bo'limni o'chirish</button>`}</div><div class="box" style="margin-top:8px">${l.map((i) => `<div class="row"><div class="th">${pic(i)}</div><div><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></div><b ${i.price ? "" : `style="color:var(--red)"`}>${i.price ? som(i.price) : "Narx kiritilmagan"}</b><label class="sw"><input type="checkbox" data-av="${esc(i.id)}" ${i.available ? "checked" : ""}><span>${i.available ? "Sotuvda" : "Tugagan"}</span></label><button class="alt" data-ed="${esc(i.id)}">Tahrirlash</button></div>`).join("") || `<p class="none">Bu bo'limda taom yo'q</p>`}</div>`; }).join("");
+}
+const shrink = (file) => new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", .84)); }; im.onerror = () => no(new Error("Rasmni ochib bo'lmadi. JPG yoki PNG tanlang")); im.src = u; });
+function editItem(i) {
+  const d = $("#dlg"); let image; const it = i || { name: "", desc: "", price: "", cat: M.categories[0].id, extras: [], image: "", available: true };
+  const ex = (e = {}) => `<div class="ex" data-id="${esc(e.id || "")}"><input class="pl" placeholder="Nomi" maxlength="40" value="${esc(e.name || "")}" aria-label="Qo'shimcha nomi"><input class="pl" type="number" min="0" step="1" placeholder="Narxi" value="${e.price ?? ""}" aria-label="Qo'shimcha narxi"><button type="button" class="no" data-rm aria-label="O'chirish">×</button></div>`;
+  d.innerHTML = `<form novalidate><h2>${i ? "Taomni tahrirlash" : "Yangi taom"}</h2><div class="ups"><div class="th" id="pv">${pic(it)}</div><div><label class="alt" style="display:inline-flex;align-items:center;cursor:pointer">Rasm tanlash<input type="file" id="im" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label></div></div>
+  <label class="f">Nomi<input id="n" maxlength="60" value="${esc(it.name)}"></label><label class="f">Tarkibi<textarea id="ds" rows="2" maxlength="200">${esc(it.desc)}</textarea></label>
+  <div class="two"><label class="f">Narxi, so'm<input id="pr" type="number" min="0" step="1" value="${it.price || ""}" placeholder="Keyin kiritish mumkin"></label><label class="f">Bo'lim<select id="ct">${M.categories.map((c) => `<option value="${esc(c.id)}" ${c.id === it.cat ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div>
+  <p class="f" style="font-weight:600;margin-top:16px">Qo'shimchalar</p><div id="exs">${it.extras.map(ex).join("")}</div><button type="button" class="alt" id="ae" style="margin-top:10px">Qo'shimcha kiritish</button>
+  <p class="err" role="alert"></p><div class="end">${i ? `<button type="button" class="no" id="del">Taomni o'chirish</button>` : ""}<button type="button" class="alt" data-x>Yopish</button><button class="go">Saqlash</button></div></form>`;
+  const err = (m) => ($(".err", d).textContent = m), num = (v) => v.trim() === "" ? null : Number(v);
+  $("#ae").onclick = () => { $("#exs").insertAdjacentHTML("beforeend", ex()); $("#exs").lastElementChild.querySelector("input").focus(); };
+  $("#exs").onclick = (e) => { if (e.target.closest("[data-rm]")) e.target.closest(".ex").remove(); };
+  $("#im").onchange = async (e) => { if (!e.target.files[0]) return; try { image = await shrink(e.target.files[0]); $("#pv").innerHTML = pic({ image }); err(""); } catch (x) { err(x.message); } };
+  if (i) $("#del").onclick = async (e) => { if (e.target.dataset.sure) { try { await call("DELETE", "/admin/items/" + i.id); d.close(); toast(`${i.name} o'chirildi`); menuView(); } catch (x) { err(x.message); } } else { e.target.dataset.sure = 1; e.target.textContent = "Rostdan o'chirilsinmi?"; } };
+  $("form", d).onsubmit = async (e) => {
+    e.preventDefault(); const b = $(".end .go", d); b.disabled = true;
+    try {
+      await call(i ? "PUT" : "POST", "/admin/items" + (i ? "/" + i.id : ""), { name: $("#n").value, desc: $("#ds").value, price: num($("#pr").value), cat: $("#ct").value, available: it.available, image,
+        extras: [...d.querySelectorAll(".ex")].map((r) => { const [a, p] = r.querySelectorAll("input"); return { id: r.dataset.id || undefined, name: a.value, price: num(p.value) }; }) });
+      d.close(); toast("Saqlandi"); menuView();
+    } catch (x) { err(x.message); b.disabled = false; }
+  };
+  d.showModal();
+}
+function newCat() {
+  const d = $("#dlg"); d.innerHTML = `<form><h2>Yangi bo'lim</h2><label class="f">Nomi<input id="cn" maxlength="30" required></label><p class="err"></p><div class="end"><button type="button" class="alt" data-x>Yopish</button><button class="go">Saqlash</button></div></form>`;
+  $("form", d).onsubmit = async (e) => { e.preventDefault(); try { await call("POST", "/admin/categories", { name: $("#cn").value }); d.close(); menuView(); } catch (x) { $(".err", d).textContent = x.message; } }; d.showModal();
+}
+
+/* Hisobot */
+async function reportView() {
+  const r = await call("GET", "/admin/report?date=" + day); if (tab !== "report") return;
+  $("#v").innerHTML = `<div class="tools"><h2>Hisobot</h2><label style="display:flex;gap:10px;align-items:center;font-weight:600">Kun <input type="date" id="day" value="${day}" max="${tzDate(Date.now())}"></label></div>
+  <div class="nums"><div><b>${som(r.revenue)}</b>Yakunlangan savdo</div><div><b>${r.doneCount}</b>Yakunlandi</div><div><b>${r.cancelled}</b>Bekor</div></div>
+  <div class="rep"><div class="box">${r.orders.map((o) => `<div class="h"><b>№${o.id}</b><span>${tzTime(o.createdAt)}</span><span>${o.items.map((l) => `${esc(l.name)} × ${l.qty}`).join(", ")}<small>${esc(o.name)}, ${esc(o.phone)}. ${STATUS[o.status]}${o.reason ? ": " + esc(o.reason) : ""}</small></span><b>${som(o.total)}</b></div>`).join("") || `<p class="none">Bu kunda buyurtma bo'lmagan</p>`}</div>
+  <div><h3 style="margin-bottom:8px">Ko'p sotilgan</h3><div class="box">${r.top.map((t) => `<div class="h" style="grid-template-columns:1fr auto"><span style="display:block">${esc(t.name)}</span><b>${t.qty} ta</b></div>`).join("") || `<p class="none">Yakunlangan buyurtma yo'q</p>`}</div></div></div>`;
+  $("#day").onchange = (e) => { if (e.target.value) { day = e.target.value; go("report"); } };
+}
+
+/* Sozlamalar */
+async function settingsView() {
+  const s = (await call("GET", "/admin/menu")).settings; if (tab !== "settings") return;
+  $("#v").innerHTML = `<form style="max-width:640px" novalidate><div class="tools"><h2>Sozlamalar</h2></div><div class="box" style="padding:10px 18px 22px"><label class="sw" style="font-weight:600"><input type="checkbox" id="acc" ${s.accepting ? "checked" : ""}><span>Buyurtma qabul qilinmoqda</span></label><label class="sw" style="font-weight:600"><input type="checkbox" id="tx" ${s.taxiFare ? "checked" : ""}><span>Taksi narxini mijoz haydovchiga alohida to'laydi</span></label><label class="sw" style="font-weight:600"><input type="checkbox" id="dc" ${s.deliveryCash ? "checked" : ""}><span>Yetkazib berishda naqd to'lov ham bor</span></label>
+  <label class="f">Nomi<input id="sn" maxlength="40" value="${esc(s.name)}"></label><div class="two"><label class="f">Ochilish<input id="so" type="time" value="${s.openAt}"></label><label class="f">Yopilish<input id="sc" type="time" value="${s.closeAt}"></label><label class="f">Belgilangan yetkazish narxi, so'm<input id="sd" type="number" min="0" value="${s.deliveryFee}"></label><label class="f">Yetkazishga eng kam summa, so'm<input id="sm" type="number" min="0" value="${s.minOrder}"></label></div>
+  <label class="f">To'lov uchun karta raqami va egasi<input id="ci" maxlength="120" autocomplete="off" placeholder="Karta raqami, ism familiya" value="${esc(s.cardInfo || "")}"></label>${s.cardInfo ? "" : `<p class="err" style="margin-top:6px">Karta kiritilmagan. Mijozga uni o'zingiz yuborishingiz kerak bo'ladi.</p>`}<label class="f">Mijozlar uchun telefon<input id="sp" type="tel" maxlength="30" value="${esc(s.phone)}"></label><label class="f">Olib ketish manzili<input id="sa" maxlength="200" value="${esc(s.address)}"></label><p class="err" role="alert"></p><button class="go" style="margin-top:20px">Saqlash</button></div></form>`;
+  $("#v form").onsubmit = async (e) => {
+    e.preventDefault(); const v = (i) => $("#" + i).value, n = (i) => v(i) === "" ? null : Number(v(i));
+    try { const r = await call("PUT", "/admin/settings", { accepting: $("#acc").checked, taxiFare: $("#tx").checked, deliveryCash: $("#dc").checked, cardInfo: v("ci"), name: v("sn"), openAt: v("so"), closeAt: v("sc"), deliveryFee: n("sd"), minOrder: n("sm"), phone: v("sp"), address: v("sa") }); $("#brand").alt = r.name; toast("Sozlamalar saqlandi"); go("settings"); } catch (x) { [...document.querySelectorAll("#v .err")].pop().textContent = x.message; }
+  };
+}
+
+$("#v").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return; const o = (id) => orders.find((x) => x.id === +id);
+  if (b.dataset.go) return move(o(b.dataset.go), nextOf(o(b.dataset.go))[0]);
+  if (b.dataset.no) return cancel(o(b.dataset.no));
+  if (b.id === "ni") return editItem(); if (b.id === "nc") return newCat();
+  if (b.dataset.ed) return editItem(M.items.find((i) => i.id === b.dataset.ed));
+  if (b.dataset.dc) { try { await call("DELETE", "/admin/categories/" + b.dataset.dc); } catch (x) { toast(x.message); } menuView(); }
+});
+$("#v").addEventListener("change", async (e) => {
+  const id = e.target.dataset.av; if (!id) return;
+  try { await call("PATCH", "/admin/items/" + id, { available: e.target.checked }); e.target.nextElementSibling.textContent = e.target.checked ? "Sotuvda" : "Tugagan"; } catch (x) { e.target.checked = !e.target.checked; toast(x.message); }
+});
+const VIEWS = { orders: () => { last = ""; board(); return poll(); }, menu: menuView, report: reportView, settings: settingsView };
+async function go(t) {
+  tab = t; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+  try { await VIEWS[t](); } catch (e) { if (e.status !== 401) $("#v").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.t); };
+$("#out").onclick = async () => { await api("POST", "/admin/logout").catch(() => {}); lock(); };
+async function start() { const r = await api("GET", "/admin/menu"); $("#brand").alt = r.settings.name; $("#login").hidden = true; $("#app").hidden = false; sndState(); await go("orders"); }
+$("#login").onsubmit = async (e) => { e.preventDefault(); try { await api("POST", "/admin/login", { password: $("#pw").value }); $("#pw").value = ""; $("#lerr").textContent = ""; await start(); } catch (x) { $("#lerr").textContent = x.message; } };
+if (PREVIEW) $("#out").hidden = true;
+start().catch((e) => { if (e.status !== 401) $("#lerr").textContent = e.message; $("#login").hidden = false; });
+setInterval(poll, PREVIEW ? 1500 : 5000);
+}
+</script></body></html>

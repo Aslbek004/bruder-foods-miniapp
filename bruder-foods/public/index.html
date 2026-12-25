@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brüder Foods</title>
+<style>
+@font-face{font-family:Display;src:url(display.woff);font-display:swap}@font-face{font-family:Text;src:url(text.woff);font-weight:400 700;font-display:swap}
+:root{--bg:#0A0A0B;--up:#161618;--up2:#212124;--line:#35302A;--gold:#DDB565;--deep:#A97C35;--ink:#F6F2EA;--soft:#B5AD9F;--red:#FF8B73;--foil:linear-gradient(175deg,#F0D695 10%,#D9AE5C 50%,#B5873D 95%);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0}
+h1,h2,h3,p{margin:0}:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+html{scroll-padding-top:58px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Text,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:110px}
+h2{font:700 24px/1.15 Display,Georgia,serif}
+header{text-align:center;padding:14px 16px 16px;background:radial-gradient(ellipse at 50% 30%,#26221B,var(--bg) 70%)}
+header h1{line-height:0}header img{width:172px;height:150px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;margin:8px auto 0}.row p{text-align:left;font-size:14px;color:var(--soft)}
+#mine{border:1px solid var(--deep);color:var(--gold);font-weight:600;font-size:14px;padding:0 14px;min-height:44px;flex:none}#mine.live{background:var(--foil);color:#17120A;border-color:transparent}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 6px}
+nav::-webkit-scrollbar{display:none}nav button{flex:none;padding:2px 12px 0;min-height:50px;font-weight:600;color:var(--soft);border-bottom:2px solid transparent}nav button:first-child{margin-left:auto}nav button:last-child{margin-right:auto}
+nav button.on{color:var(--gold);border-color:var(--gold)}
+.items{max-width:1000px;margin:auto}
+.item{text-align:center;padding-bottom:34px}
+.pic{display:block;width:100%;aspect-ratio:1.6;overflow:hidden;position:relative;background:var(--up)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),transparent 14%,transparent 72%,var(--bg))}
+.pic img,.pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.item h3{font:700 clamp(23px,7vw,29px)/1.1 Display,Georgia,serif;text-transform:uppercase;background:var(--foil);background-clip:text;-webkit-background-clip:text;color:transparent;padding:2px 12px 0;margin-top:-6px;position:relative}
+.info{display:block;width:100%}.info p{color:#D6CDBC;max-width:36ch;margin:7px auto 0;padding:0 14px;text-wrap:balance}
+.buy{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px}
+.price{width:156px;height:50px;display:grid;place-items:center;font-weight:700;font-size:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 156 50' fill='none' stroke='%23C99B4C'%3E%3Cpath stroke-width='1.6' d='M12 1H144A11 11 0 0 0 155 12V38A11 11 0 0 0 144 49H12A11 11 0 0 0 1 38V12A11 11 0 0 0 12 1Z'/%3E%3Cpath stroke-width='.7' d='M15 5H141A11 11 0 0 0 151 15V35A11 11 0 0 0 141 45H15A11 11 0 0 0 5 35V15A11 11 0 0 0 15 5Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}.price.no{font-size:14px;font-weight:500;color:var(--soft)}
+.add{min-width:124px;height:50px;padding:0 16px;background:var(--foil);color:#17120A;font-weight:700}.add.has{background:none;border:1.5px solid var(--gold);color:var(--gold)}
+.off .pic{filter:grayscale(1) brightness(.55)}.off .buy>span{color:var(--red);font-weight:600}
+.cta{background:var(--foil);color:#17120A;font-weight:700;font-size:16px;min-height:54px;width:100%;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cta:disabled{background:var(--up2);color:var(--soft);cursor:default}.cta.mid{justify-content:center}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:26px 12px 12px;background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}#bar .cta{max-width:560px;margin:auto;min-height:58px;pointer-events:auto}
+dialog{border:0;padding:0;background:var(--up);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--deep)}
+dialog::backdrop{background:rgba(0,0,0,.75)}dialog.full{height:100dvh;max-height:none;border:0;background:var(--bg)}
+.in{padding:16px}.head{position:sticky;top:0;background:var(--bg);z-index:1;display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}.head h2{color:var(--gold)}
+.x{width:44px;height:44px;font-size:26px;line-height:1}
+.big{position:relative;aspect-ratio:1.6}.big img,.big svg{width:100%;height:100%;object-fit:cover;display:block}.big::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 70%,var(--up));pointer-events:none}.big .x{position:absolute;right:10px;top:10px;background:#0A0A0BCC;border-radius:50%;z-index:1}
+.ttl{color:var(--gold);font-size:26px;text-transform:uppercase}
+.opt{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line)}.opt span{flex:1}.opt em{font-style:normal;color:var(--soft)}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--gold);margin:0;flex:none}
+.foot{position:sticky;bottom:0;background:var(--up);padding:12px 16px;display:flex;gap:12px;border-top:1px solid var(--line)}
+.qty{display:flex;align-items:center;border:1px solid var(--line);flex:none}.qty button{width:44px;height:44px;font-size:22px;color:var(--gold)}.qty b{min-width:22px;text-align:center}.foot .qty button{height:52px}
+.line{display:grid;grid-template-columns:64px 1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.line small{color:var(--soft);display:block;font-size:14px}.line .th{width:64px;height:64px}.line .th>*{width:100%;height:100%;object-fit:cover;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--deep);margin:20px 0 4px}
+.seg label{position:relative;text-align:center;font-weight:600}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%}.seg span{display:block;padding:12px 4px;color:var(--gold)}
+.seg input:checked+span{background:var(--foil);color:#17120A}.seg input:focus-visible+span{outline:2px solid var(--ink)}
+.f{display:block;margin-top:14px;font-weight:600}.f input,.f textarea{display:block;width:100%;margin-top:6px;background:var(--up);border:1px solid #57503F;padding:12px;font-weight:400;font-size:16px;border-radius:0}
+.f textarea{resize:vertical;min-height:52px}.f input:focus,.f textarea:focus{border-color:var(--gold);outline:0}::placeholder{color:#938B7E}
+.geo{color:var(--gold);font-weight:600;min-height:44px;text-align:left}
+.sum{margin:20px 0 8px;display:grid;gap:6px}.sum div{display:flex;justify-content:space-between}.sum .t{font-weight:700;font-size:19px;border-top:1px solid var(--deep);padding-top:10px;margin-top:4px}
+.err{color:var(--red);font-weight:600;margin:10px 0}.muted{color:var(--soft)}
+.empty{text-align:center;padding:44px 24px}.empty img{width:150px}.empty p{margin:16px 0 20px}
+.ok{border:1px solid var(--gold);color:var(--gold);padding:14px;font-weight:600}
+.pay{border:1px solid var(--deep);padding:14px;margin:12px 0;text-align:center}.pay span{color:var(--soft)}.pay b{display:block;font:700 26px Display,Georgia,serif;color:var(--gold)}.pay p{font-weight:600;font-size:16px;margin-top:4px;user-select:text;overflow-wrap:anywhere}.copy{color:var(--gold);font-weight:600;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.ord{border-bottom:1px solid var(--line);padding:18px 0}.ord .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:12px 0 6px}.steps i{height:4px;background:var(--up2)}.steps i.on{background:var(--gold)}
+#load{padding:70px 24px;text-align:center}
+@media(min-width:700px){.items{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;padding-top:24px}section{display:contents}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script src="common.js"></script>
+</head><body>
+<header><h1><img id="brand" src="logo.png" alt="Brüder Foods"></h1><div class="row"><p id="hours"></p><button id="mine">Buyurtmalarim</button></div></header>
+<nav id="tabs" aria-label="Menyu bo'limlari"></nav>
+<main id="menu" class="items"><p id="load">Menyu yuklanmoqda…</p></main>
+<div id="bar" hidden><button class="cta"><span id="barN"></span><span id="barS"></span></button></div>
+<dialog id="sheet"></dialog><dialog id="cart" class="full"></dialog><dialog id="orders" class="full"></dialog><dialog id="ask"></dialog>
+<script>
+{
+
+const seen = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let M = null, cart = PREVIEW ? [] : seen.get("bruder-cart") || [], active = [], sending = false, orderKey = null;
+const form = { type: "delivery", payment: "cash", name: "", phone: "", address: "", comment: "", geo: null, ...(PREVIEW ? {} : seen.get("bruder-form")), comment: "" };
+const S = () => M.settings, item = (id) => M.items.find((i) => i.id === id);
+const lineKey = (l) => l.id + "|" + [...l.extras].sort().join();
+const price = (l) => { const i = item(l.id); return i.price + i.extras.filter((e) => l.extras.includes(e.id)).reduce((a, e) => a + e.price, 0); };
+const count = () => cart.reduce((a, l) => a + l.qty, 0), subtotal = () => cart.reduce((a, l) => a + price(l) * l.qty, 0);
+const total = () => subtotal() + (form.type === "delivery" && !S().taxiFare ? S().deliveryFee : 0);
+const onlyCard = () => form.type === "delivery" && !S().deliveryCash, payment = () => onlyCard() ? "card" : form.payment;
+const buzz = () => { try { TG()?.HapticFeedback?.impactOccurred("light"); } catch {} };
+
+/* Telegram */
+const script = (src) => new Promise((r) => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = r; document.head.append(s); });
+const TG = () => window.Telegram?.WebApp;
+const dialogs = [$("#sheet"), $("#cart"), $("#orders")];
+const back = () => { const b = TG()?.BackButton; if (b) dialogs.some((d) => d.open) ? b.show() : b.hide(); };
+const show = (d) => { if (!d.open) d.showModal(); d.scrollTop = 0; document.body.style.overflow = "hidden"; back(); };
+const close = () => { const d = dialogs.filter((x) => x.open).pop(); d?.close(); };
+dialogs.forEach((d) => { d.addEventListener("close", () => { if (!dialogs.some((x) => x.open)) document.body.style.overflow = ""; back(); }); d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-x]")) d.close(); }); });
+
+async function load() {
+  M = await api("GET", "/menu");
+  const n0 = count();
+  cart = cart.filter((l) => item(l.id)?.available && item(l.id).price).map((l) => ({ ...l, extras: l.extras.filter((e) => item(l.id).extras.some((x) => x.id === e)) }));
+  draw();
+  return count() < n0;
+}
+function draw() {
+  const s = S();
+  document.title = s.name; $("#brand").alt = s.name;
+  $("#hours").textContent = s.open ? (s.openAt === s.closeAt ? "Kecha-yu kunduz ochiq" : `Ochiq, ${s.closeAt} gacha`) : s.accepting ? `Yopiq. Ish vaqti: ${s.openAt}–${s.closeAt}` : "Hozircha buyurtma qabul qilinmayapti";
+  const cats = M.categories.filter((c) => M.items.some((i) => i.cat === c.id));
+  $("#tabs").innerHTML = cats.map((c, i) => `<button data-c="${esc(c.id)}" class="${i ? "" : "on"}">${esc(c.name)}</button>`).join("");
+  $("#menu").innerHTML = cats.map((c) => `<section id="c-${esc(c.id)}">${M.items.filter((i) => i.cat === c.id).map(card).join("")}</section>`).join("") || `<p id="load">Menyu hali to'ldirilmagan.</p>`;
+  bar(); spy();
+}
+const card = (i) => `<article class="item ${i.available ? "" : "off"}" data-id="${esc(i.id)}"><button class="info" data-open ${i.available ? "" : "disabled"}><span class="pic">${pic(i)}</span><h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p></button><div class="buy">${i.price ? `<div class="price">${som(i.price)}</div>` : `<div class="price no">Narxi tez orada</div>`}${!i.available ? "<span>Tugagan</span>" : !i.price ? "" : `<button class="add" data-add>Qo'shish</button>`}</div></article>`;
+
+function bar() {
+  const n = count();
+  document.querySelectorAll(".item").forEach((el) => { const q = cart.filter((l) => l.id === el.dataset.id).reduce((a, l) => a + l.qty, 0), b = $(".add", el); if (b) { b.textContent = q ? `Savatda ${q}` : "Qo'shish"; b.classList.toggle("has", !!q); } });
+  $("#bar").hidden = !n;
+  if (!n) return;
+  $("#barN").textContent = `Savat, ${n} ta`; $("#barS").textContent = som(subtotal());
+  if (!PREVIEW) seen.set("bruder-cart", cart);
+}
+function add(id, extras = [], qty = 1) {
+  const l = { id, extras, qty }, old = cart.find((x) => lineKey(x) === lineKey(l));
+  if (old) old.qty = Math.min(50, old.qty + qty); else cart.push(l);
+  orderKey = null; buzz(); bar();
+}
+function saveCart() { orderKey = null; if (!PREVIEW) seen.set("bruder-cart", cart); bar(); }
+
+/* Bo'limlar */
+let jump = 0;
+function spy() {
+  if (Date.now() < jump) return;
+  const all = [...document.querySelectorAll("main section")], cur = all.filter((s) => s.getBoundingClientRect().top < 120).pop() || all[0];
+  mark(cur?.id.slice(2));
+}
+function mark(id) {
+  document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.c === id; if (on && !b.classList.contains("on")) $("#tabs").scrollTo({ left: b.offsetLeft - 60, behavior: "smooth" }); b.classList.toggle("on", on); });
+}
+addEventListener("scroll", spy, { passive: true });
+$("#tabs").onclick = (e) => { const id = e.target.dataset.c; if (!id) return; jump = Date.now() + 700; mark(id); document.getElementById("c-" + id).scrollIntoView({ behavior: "smooth" }); };
+
+/* Taom oynasi */
+$("#menu").onclick = (e) => {
+  const el = e.target.closest(".item"); if (!el) return;
+  if (e.target.closest("[data-add]")) return add(el.dataset.id);
+  if (e.target.closest("[data-open]")) openItem(item(el.dataset.id));
+};
+function openItem(i) {
+  let q = 1; const d = $("#sheet");
+  d.innerHTML = `<div class="big">${pic(i)}<button class="x" data-x aria-label="Yopish">×</button></div><div class="in"><h2 class="ttl">${esc(i.name)}</h2><p class="muted" style="margin:8px 0 14px">${esc(i.desc)}</p>${i.extras.map((x) => `<label class="opt"><input type="checkbox" value="${esc(x.id)}"><span>${esc(x.name)}</span><em>+${som(x.price)}</em></label>`).join("")}</div><div class="foot"><div class="qty"><button data-q="-1" aria-label="Kamaytirish">−</button><b>1</b><button data-q="1" aria-label="Ko'paytirish">+</button></div><button class="cta" id="put" ${i.price ? "" : "disabled"}><span>Qo'shish</span><span id="putS"></span></button></div>`;
+  const ex = () => [...d.querySelectorAll("input:checked")].map((x) => x.value), upd = () => { $(".qty b", d).textContent = q; $("#putS").textContent = i.price ? som(price({ id: i.id, extras: ex() }) * q) : "Narxi tez orada"; };
+  d.onchange = upd; d.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => { q = Math.max(1, Math.min(50, q + +b.dataset.q)); upd(); });
+  $("#put").onclick = () => { add(i.id, ex(), q); d.close(); };
+  upd(); show(d);
+}
+
+/* Savat va buyurtma */
+$("#bar button").onclick = () => { drawCart(); show($("#cart")); };
+function drawCart(msg = "") {
+  const d = $("#cart"), top = d.scrollTop, s = S(), del = form.type === "delivery";
+  const head = `<div class="head"><h2>Savat</h2><button class="x" data-x aria-label="Yopish">×</button></div>`;
+  if (!cart.length) { d.innerHTML = head + `<div class="empty"><img src="logo.png" alt=""><p>${msg ? esc(msg) : "Savat bo'sh. Menyudan taom tanlang."}</p><button class="cta mid" data-x>Menyuga qaytish</button></div>`; return; }
+  const low = del && subtotal() < s.minOrder;
+  d.innerHTML = head + `<form class="in" novalidate>${cart.map((l, n) => { const i = item(l.id), ex = i.extras.filter((e) => l.extras.includes(e.id)).map((e) => esc(e.name)).join(", "); return `<div class="line"><div class="th">${pic(i)}</div><div><b>${esc(i.name)}</b>${ex ? `<small>${ex}</small>` : ""}<small>${som(price(l) * l.qty)}</small></div><div class="qty"><button type="button" data-n="${n}" data-q="-1" aria-label="Kamaytirish">−</button><b>${l.qty}</b><button type="button" data-n="${n}" data-q="1" aria-label="Ko'paytirish">+</button></div></div>`; }).join("")}
+  <div class="seg"><label><input type="radio" name="type" value="delivery" ${del ? "checked" : ""}><span>Yetkazib berish</span></label><label><input type="radio" name="type" value="pickup" ${del ? "" : "checked"}><span>Olib ketish</span></label></div>
+  ${del ? "" : `<p class="muted" style="margin-top:10px">${s.address ? "Olib ketish manzili: " + esc(s.address) : "Taom tayyor bo'lganda bot xabar beradi."}</p>`}
+  <label class="f">Ismingiz<input name="name" autocomplete="given-name" maxlength="60" value="${esc(form.name)}"></label>
+  <label class="f">Telefon raqam<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Telegram o'zi so'raydi" value="${esc(form.phone)}"></label>
+  ${del ? `<label class="f">Manzil yoki mo'ljal<textarea name="address" maxlength="300" rows="2" placeholder="Uy, kirish yo'li, xonadon, mo'ljal">${esc(form.address)}</textarea></label><button type="button" class="geo" id="geo">${form.geo ? "Lokatsiya qo'shildi. Olib tashlash" : "Lokatsiyamni qo'shish"}</button>` : ""}
+  <label class="f" ${del ? 'style="margin-top:4px"' : ""}>Izoh (ixtiyoriy)<input name="comment" maxlength="300" placeholder="Masalan, piyozsiz" value="${esc(form.comment)}"></label>
+  <p class="f">To'lov</p>${onlyCard() ? `<p class="muted" style="margin-top:6px">Oldindan kartaga o'tkaziladi. ${s.cardInfo ? "Karta raqami buyurtma berganingizdan keyin chiqadi." : "Karta raqamini operator yuboradi."}</p>` : `<label class="opt"><input type="radio" name="payment" value="cash" ${form.payment === "cash" ? "checked" : ""}><span>Naqd pul</span></label><label class="opt"><input type="radio" name="payment" value="card" ${form.payment === "card" ? "checked" : ""}><span>${del ? "Kartaga oldindan o'tkazma" : "Joyida karta orqali"}</span></label>`}
+  <div class="sum"><div><span>Taomlar</span><span>${som(subtotal())}</span></div>${del ? `<div><span>Taksi</span><span>${s.taxiFare ? "tarif bo'yicha, alohida" : s.deliveryFee ? som(s.deliveryFee) : "Bepul"}</span></div>` : ""}<div class="t"><span>Jami</span><span>${som(total())}</span></div></div>
+  <p class="err" role="alert">${esc(msg)}</p>${low ? `<p class="muted" style="margin-bottom:10px">Yetkazib berish ${som(s.minOrder)}dan boshlanadi. Yana ${som(s.minOrder - subtotal())}lik taom qo'shing.</p>` : ""}
+  <button class="cta" ${low || !s.open || sending ? "disabled" : ""}><span>${!s.open ? "Hozir yopiqmiz" : sending ? "Yuborilmoqda…" : "Buyurtma berish"}</span><span>${som(total())}</span></button></form>`;
+  d.scrollTop = top;
+}
+$("#cart").addEventListener("input", (e) => {
+  const { name, value } = e.target; if (!(name in form)) return;
+  form[name] = value; orderKey = null;
+  if (name === "type") drawCart();
+});
+$("#cart").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-n]");
+  if (b) { const l = cart[+b.dataset.n]; l.qty = Math.min(50, l.qty + +b.dataset.q); if (l.qty < 1) cart.splice(+b.dataset.n, 1); saveCart(); drawCart(); }
+  if (e.target.id === "geo") locate(e.target);
+});
+async function locate(btn) {
+  if (form.geo) { form.geo = null; return drawCart(); }
+  btn.textContent = "Aniqlanmoqda…";
+  form.geo = await askGeo(); orderKey = null;
+  drawCart(form.geo ? "" : "Lokatsiya olinmadi. Manzilni yozib qoldiring");
+}
+/* Telefon va lokatsiyani Telegramning o'zi so'raydi; rad etilsa yoki eski versiya bo'lsa, null qaytadi */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const demoAsk = (title, body, value) => new Promise((r) => {
+  const d = $("#ask"); let v = null;
+  d.innerHTML = `<div class="in"><h2 style="font-size:22px">${title}</h2><p style="margin:10px 0 18px">${body}</p><button class="cta mid" id="yes">Ulashish</button><button id="nope" style="width:100%;min-height:48px;font-weight:600">Rad etish</button><p class="muted" style="font-size:14px">Demo. Haqiqiy ilovada bu oynani Telegram ko'rsatadi.</p></div>`;
+  $("#yes").onclick = () => { v = value; d.close(); }; $("#nope").onclick = () => d.close();
+  d.onclose = () => r(v); d.showModal();
+});
+async function askPhone() {
+  if (PREVIEW) return demoAsk("Telefon raqamingizni ulashasizmi?", "Bruder Foods boti buyurtma bo'yicha bog'lanish uchun raqamingizni so'rayapti.", "998901234567");
+  const saved = async () => (await api("GET", "/contact").catch(() => null))?.phone || null;
+  const old = await saved(); if (old) return old;
+  const t = TG(); if (!t?.initData || !t.isVersionAtLeast?.("6.9")) return null;
+  const ok = await new Promise((r) => { try { t.requestContact((yes) => r(yes)); } catch { r(false); } });
+  if (!ok) return null;
+  for (let i = 0; i < 10; i++) { const p = await saved(); if (p) return p; await wait(700); } // raqam bot orqali serverga keladi
+  return null;
+}
+async function askGeo() {
+  if (PREVIEW) return demoAsk("Lokatsiyangizni ulashasizmi?", "Bruder Foods taksini to'g'ri manzilga yuborish uchun lokatsiyangizni so'rayapti.", { lat: 41.311, lng: 69.28 });
+  const web = () => new Promise((r) => navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => r({ lat: p.coords.latitude, lng: p.coords.longitude }), () => r(null), { timeout: 10000, enableHighAccuracy: true }) : r(null));
+  const t = TG(), L = t?.isVersionAtLeast?.("8.0") && t.LocationManager;
+  const native = () => new Promise((r) => { const get = () => L.isLocationAvailable ? L.getLocation((p) => r(p ? { lat: p.latitude, lng: p.longitude } : null)) : r(null); L.isInited ? get() : L.init(get); });
+  return Promise.race([L ? native() : web(), wait(30000).then(() => null)]); // javob kelmasa, buyurtma qotib qolmasin
+}
+let geoAsked = false;
+$("#cart").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (sending) return;
+  const bad = (n, m) => { sending = false; drawCart(m); $(`#cart [name=${n}]`)?.focus(); };
+  const phoneOk = () => /^(998)?\d{9}$/.test(form.phone.replace(/\D/g, ""));
+  if (!form.name.trim()) return bad("name", "Ismingizni yozing");
+  sending = true; drawCart();
+  if (!form.phone.trim()) form.phone = (await askPhone()) || "";
+  if (!phoneOk()) return bad("phone", "Telefon raqamni to'liq kiriting, masalan 90 123 45 67");
+  if (form.type === "delivery" && !form.geo && !geoAsked) { geoAsked = true; form.geo = await askGeo(); }
+  if (form.type === "delivery" && !form.geo && !form.address.trim()) { geoAsked = false; return bad("address", "Lokatsiyani ulashing yoki manzilni yozing"); }
+  orderKey ||= Date.now().toString(36) + Math.random().toString(36).slice(2); drawCart();
+  try {
+    await api("POST", "/orders", { ...form, payment: payment(), key: orderKey, items: cart, expectedTotal: total() });
+    sending = false; geoAsked = false; cart = []; form.comment = ""; form.geo = null; saveCart();
+    if (!PREVIEW) { const { comment, geo, ...keep } = form; seen.set("bruder-form", keep); } // lokatsiya har buyurtmada yangidan so'raladi
+    try { TG()?.HapticFeedback?.notificationOccurred("success"); } catch {}
+    await openOrders(true); $("#cart").close();
+  } catch (x) {
+    sending = false;
+    if (x.status === 409) await load().catch(() => {});
+    drawCart(x.message); $("#cart .err")?.scrollIntoView({ block: "center" });
+  }
+});
+
+/* Buyurtmalarim */
+const FLOW = { delivery: ["new", "accepted", "cooking", "on_way", "done"], pickup: ["new", "accepted", "cooking", "ready", "done"] };
+$("#mine").onclick = () => openOrders();
+async function openOrders(fresh) {
+  const d = $("#orders");
+  d.innerHTML = `<div class="head"><h2>Buyurtmalarim</h2><button class="x" data-x aria-label="Yopish">×</button></div><div class="in" id="list"><p class="muted">Yuklanmoqda…</p></div>`;
+  show(d); d.dataset.fresh = fresh ? 1 : ""; await poll();
+}
+const payBox = (o) => { const c = S().cardInfo; return `<div class="pay"><span>Kartaga o'tkazing</span><b>${som(o.total)}</b>${c ? `<p>${esc(c)}</p><button class="copy" data-copy>Karta raqamidan nusxa olish</button>` : `<p>Karta raqamini operator yuboradi.</p>`}</div>`; };
+$("#orders").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const c = S().cardInfo, num = c.match(/\d[\d ]{10,}\d/)?.[0].replace(/ /g, "") || c;
+  try { await navigator.clipboard.writeText(num); b.textContent = "Nusxa olindi"; } catch { b.textContent = "Raqamni bosib turib nusxa oling"; }
+});
+async function poll() {
+  let list; try { list = await api("GET", "/orders"); } catch (x) { if ($("#orders").open) $("#list").innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
+  active = list.filter((o) => !["done", "cancelled"].includes(o.status));
+  $("#mine").classList.toggle("live", !!active.length); $("#mine").textContent = active.length ? `№${active[0].id}: ${STATUS[active[0].status]}` : "Buyurtmalarim";
+  if (!$("#orders").open) return;
+  const phone = S().phone;
+  const html = !list.length ? `<div class="empty"><img src="logo.png" alt=""><p>Hali buyurtma bermagansiz.</p><button class="cta mid" data-x>Menyuni ko'rish</button></div>` :
+    ($("#orders").dataset.fresh ? `<p class="ok">Buyurtmangiz yuborildi. ${list[0]?.prepay && list[0].status === "new" ? "To'lov tushgach, qabul qilamiz." : "Tasdiqlansa, bot xabar beradi."}</p>` : "") +
+    list.map((o) => { const f = FLOW[o.type], at = f.indexOf(o.status); return `<div class="ord"><div class="top"><span>№${o.id}, ${STATUS[o.status]}</span><span>${som(o.total)}</span></div>${o.status === "cancelled" ? `<p class="err">Sabab: ${esc(o.reason)}</p>` : `<div class="steps">${f.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("")}</div>`}${o.prepay && o.status === "new" ? payBox(o) : ""}<p class="muted">${o.items.map((l) => `${esc(l.name)} × ${l.qty}`).join(", ")}</p><p class="muted">${tzDate(o.createdAt).split("-").reverse().join(".")} ${tzTime(o.createdAt)}</p></div>`; }).join("") +
+    (phone ? `<p style="margin-top:18px">Savol bo'lsa: <a href="tel:${esc(phone.replace(/[^+\d]/g, ""))}" style="color:var(--gold);font-weight:600">${esc(phone)}</a></p>` : "");
+  if ($("#list").dataset.h !== html) { $("#list").innerHTML = html; $("#list").dataset.h = html; }
+}
+setInterval(() => { if (!document.hidden && M && (active.length || $("#orders").open)) poll(); }, PREVIEW ? 1500 : 8000);
+
+(async () => {
+  if (!PREVIEW) await script("https://telegram.org/js/telegram-web-app.js");
+  const t = TG();
+  if (t?.initData) {
+    t.ready(); t.expand();
+    try { t.setHeaderColor("#0A0A0B"); t.setBackgroundColor("#0A0A0B"); t.disableVerticalSwipes?.(); } catch {}
+    t.BackButton?.onClick(close); form.name ||= t.initDataUnsafe?.user?.first_name || "";
+  }
+  try { await load(); poll(); } catch (x) { $("#menu").innerHTML = `<div id="load"><p class="err">${esc(x.message)}</p><button class="cta mid" onclick="location.reload()">Qayta yuklash</button></div>`; }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !dialogs.some((d) => d.open)) load().then(poll).catch(() => {}); });
+})();
+if (PREVIEW) addEventListener("message", (e) => { if (e.source === parent && e.data === "menu-changed" && !dialogs.some((d) => d.open)) load(); });
+}
+</script></body></html>

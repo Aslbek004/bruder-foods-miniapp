@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brüder Foods demo</title>
+<meta name="claude:search" content="Interactive demo of a fast food ordering mini app in Uzbek, beside its admin panel. A person picks food, places a sample order on the phone screen, then moves it through statuses in the admin panel. Black and gold look with dish photos. Food delivery app, order management.">
+<style>
+@font-face{font-family:Display;src:url(display.woff)}
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1E1D1C;color:#F6F2EA;font:16px/1.45 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+header{padding:14px 20px;display:flex;gap:6px 24px;align-items:center;flex-wrap:wrap}h1{font:700 22px/1.1 Display,serif;color:#DDB565;margin:0}p{margin:0}
+#sw{display:none;margin-left:auto}#sw button{font:600 16px system-ui;min-height:44px;padding:0 16px;border:0;background:#fff;color:#12211A;cursor:pointer}#sw button.on{background:#DDB565;color:#17120A}
+
+main{display:grid;grid-template-columns:390px 1fr;gap:20px;padding:0 20px 20px;min-height:0}
+main>div{position:relative;min-height:0}iframe{border:0;width:100%;height:100%;background:#0A0A0B;display:block}
+#msg{position:absolute;top:12px;left:12px;right:12px;background:#fff;color:#12211A;border:2px solid #DDB565;padding:10px 14px;box-shadow:0 6px 24px #0005}#msg b{display:block}#msg[hidden]{display:none}
+@media(max-width:1000px){header p{display:none}#sw{display:flex}main{grid-template-columns:1fr;padding:0}main>div{display:none}main>div.on{display:block}}
+</style></head><body>
+<header><h1>Brüder Foods demo</h1><p>Chapda mijoz ko'radigan mini app, o'ngda admin panel. Buyurtma berib ko'ring. Narxlar va buyurtmalar namunaviy.</p><div id="sw"><button data-p="0" class="on">Mijoz</button><button data-p="1">Admin</button></div></header>
+<main><div class="on"><iframe id="a" src="app.html#demo" title="Mijoz mini appi"></iframe><div id="msg" role="status" hidden><b>Botdan xabar</b><span></span></div></div><div><iframe id="b" src="admin.html#demo" title="Admin panel"></iframe></div></main>
+<script src="core.js"></script><script src="seed.js"></script>
+<script>
+{
+const seed = structuredClone(BruderSeed);
+Object.assign(seed.settings, { openAt: "00:00", closeAt: "00:00", address: "Namuna ko'chasi, 1", cardInfo: "0000 0000 0000 0000, namuna karta" });
+// Haqiqiy narxlar hali yo'q: faqat demoda sinash uchun shartli narxlar
+const demo = { "beef-ufo": 38000, "double-beef-ufo": 52000, "sucuk-toast": 30000, "mini-beef-box": 95000, "hot-dog-box": 28000, "french-fries": 15000, "cheesy-fries": 22000, "coca-cola": 9000, fanta: 9000, sprite: 9000 };
+seed.menu.items.forEach((i) => (i.price = demo[i.id]));
+const store = BruderCore.memoryStore(seed);
+let shift = 0, tm;
+const core = BruderCore.createCore(store, { now: () => Date.now() - shift, notify: (o, text) => {
+  if (o.userId !== 1) return;
+  const m = document.getElementById("msg"); m.querySelector("span").textContent = text; m.hidden = false; clearTimeout(tm); tm = setTimeout(() => (m.hidden = true), 5000);
+} });
+const mk = (id, min, o, steps) => { shift = min * 6e4; const r = core.handle("POST", "/orders", {}, { key: "s" + id, payment: "cash", ...o }, { user: { id } }); let from = "new"; for (const status of steps) { core.handle("POST", `/admin/orders/${r.id}/status`, {}, { from, status }, { admin: true }); from = status; } shift = 0; };
+mk(50, 95, { type: "pickup", name: "Jasur", phone: "900000001", items: [{ id: "mini-beef-box", qty: 1, extras: [] }], expectedTotal: 95000 }, ["accepted", "cooking", "ready", "done"]);
+mk(51, 26, { type: "delivery", name: "Malika", phone: "900000002", address: "Namuna ko'chasi, 12-uy, 5-xonadon", payment: "card", items: [{ id: "beef-ufo", qty: 2, extras: [] }, { id: "coca-cola", qty: 2, extras: [] }], expectedTotal: 94000, geo: { lat: 41.31, lng: 69.27 } }, ["accepted", "cooking", "on_way"]);
+mk(52, 9, { type: "pickup", name: "Sardor", phone: "900000003", comment: "Piyozsiz", items: [{ id: "double-beef-ufo", qty: 1, extras: [] }, { id: "french-fries", qty: 1, extras: [] }], expectedTotal: 67000 }, ["accepted", "cooking"]);
+mk(53, 2, { type: "delivery", name: "Nodira", payment: "card", phone: "900000004", address: "Namuna mavzesi, 4-uy", items: [{ id: "hot-dog-box", qty: 2, extras: [] }, { id: "cheesy-fries", qty: 1, extras: [] }], expectedTotal: 78000, geo: { lat: 41.32, lng: 69.25 } }, []);
+const a = document.getElementById("a"), b = document.getElementById("b");
+addEventListener("message", (e) => {
+  const d = e.data, isAdmin = e.source === b.contentWindow;
+  if (!d?.rpc || (!isAdmin && e.source !== a.contentWindow)) return;
+  const out = { rpc: d.rpc };
+  try { const u = new URL(d.path, "http://x"); out.result = core.handle(d.method, u.pathname, Object.fromEntries(u.searchParams), d.body, { user: { id: 1, first_name: "" }, admin: isAdmin }); }
+  catch (x) { out.error = x.message; out.status = x.status || 500; }
+  e.source.postMessage(out, "*");
+  if (isAdmin && d.method !== "GET" && !d.path.includes("/orders/")) a.contentWindow.postMessage("menu-changed", "*");
+});
+document.getElementById("sw").onclick = (e) => { const p = e.target.dataset.p; if (p === undefined) return; document.querySelectorAll("main>div").forEach((x, i) => x.classList.toggle("on", i === +p)); document.querySelectorAll("#sw button").forEach((x) => x.classList.toggle("on", x === e.target)); };
+}
+</script></body></html>
